@@ -272,7 +272,7 @@ func WithSuccess(ctx context.Context, msg MessageWithFields) {
 
 // WithCodedSuccess wraps a SetStatus and WithSuccess call into one, just to make things a little more "elegant"
 func WithCodedSuccess(ctx context.Context, c codes.Code, msg string, args ...interface{}) error {
-	WithSuccess(ctx, NewWithFields(msg, args))
+	WithSuccess(ctx, NewWithFields(msg, args...))
 	return SetStatus(ctx, status.New(c, msg))
 }
 

@@ -13,6 +13,7 @@ import (
 	"github.com/infobloxopen/atlas-app-toolkit/v2/errors"
 
 	"github.com/grpc-ecosystem/grpc-gateway/v2/runtime"
+	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/metadata"
 	"google.golang.org/grpc/status"
@@ -164,4 +165,18 @@ func TestWriteErrorContainer(t *testing.T) {
 		t.Errorf("invalid fields value: %v", v.Error[0]["fields"])
 	}
 
+}
+
+func TestWithCodedSuccessFields(t *testing.T) {
+	stream := &runtime.ServerTransportStream{}
+	ctx := grpc.NewContextWithServerTransportStream(context.Background(), stream)
+	if err := WithCodedSuccess(ctx, codes.OK, "saved", "id", "123", "active", true); err != nil {
+		t.Fatal(err)
+	}
+	ctx = runtime.NewServerMetadataContext(ctx, runtime.ServerMetadata{TrailerMD: stream.Trailer()})
+	_, success, _ := errorsAndSuccessFromContext(ctx)
+	want := map[string]interface{}{"message": "saved", "id": "123", "active": true}
+	if !reflect.DeepEqual(success, want) {
+		t.Fatalf("got %v, want %v", success, want)
+	}
 }
